@@ -55,6 +55,16 @@ ln -s ~/src/reccap/bin/reccap ~/.local/bin/reccap
 
 The schedule is a launchd user agent on macOS and a systemd user timer on Linux, with a crontab entry as the fallback.
 
+### Keep more Claude Code history
+
+By default, Claude Code deletes a session after 30 days without activity, so `reccap sync --since` can only backfill sessions that are still there. To keep sessions for a year, add this to `~/.claude/settings.json` on each machine:
+
+```json
+"cleanupPeriodDays": 365
+```
+
+Sessions deleted before the change cannot be recovered.
+
 ## Commands
 
 | Command | Purpose |
