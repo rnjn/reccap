@@ -48,14 +48,16 @@ The vault root is the git repo root. Reccap owns two folders in it and touches n
 <vault>/
   .gitignore
   daily/
-    2026-11-14.md
+    2026/
+      11/
+        2026-11-14.md
   sessions/
     2026-11/
       14/
         0912-retry-backoff-fix.md
 ```
 
-- **`daily/<YYYY-MM-DD>.md`** is the day page. Only `reccap day` writes here.
+- **`daily/<YYYY>/<MM>/<YYYY-MM-DD>.md`** is the day page. Only `reccap day` writes here.
 - **`sessions/<YYYY-MM>/<DD>/<HHMM>-<name>.md`** is one session, from any machine. The folders and `<HHMM>` are the local date and time of the session's first entry. `<name>` is a short slug of the Claude Code session name (the custom title if set, otherwise the automatic one), or of the description when the session has no name. If that path is already taken, the first 8 characters of the session ID are appended. The name never changes after creation, so links stay valid. Each machine writes only its own sessions' files, and the machine is recorded in the frontmatter.
 - **`.gitignore`** must contain `.obsidian/` and `.trash/`. The installer adds these lines if they are missing.
 
@@ -204,7 +206,7 @@ Backoff is in place and the tests pass.
 1. Run `git pull --rebase --autostash` in the vault. If the pull fails, print a warning and continue with local data.
 2. Read every file under `sessions/` and keep those whose `active_dates` include `DATE`.
 3. For each kept session, read the body section under the `## DATE` heading. Take the first and last `### HH:MM` times and count the `Prompt` headings in that section.
-4. Write `daily/DATE.md`.
+4. Write `daily/YYYY/MM/DATE.md`.
 5. Stage only that file, commit as `reccap: day DATE`, and push with the same retry rule as sync.
 
 Flags: `--no-pull` and `--no-push` skip the git steps. `--open` opens the page in Obsidian through an `obsidian://open` URL after writing it.
@@ -224,14 +226,14 @@ machines: [devbox, laptop]
 
 ### infra
 
-- 14:05-14:50 · [Rotate the staging database credentials](../sessions/2026-11/14/1405-staging-credential-rotation.md#2026-11-14) · `main` · 6 prompts
+- 14:05-14:50 · [Rotate the staging database credentials](../../../sessions/2026-11/14/1405-staging-credential-rotation.md#2026-11-14) · `main` · 6 prompts
 
 ## laptop
 
 ### payments-api
 
-- 09:12-17:40 · [Fix retry backoff in the webhook sender](../sessions/2026-11/14/0912-retry-backoff-fix.md#2026-11-14) · `fix/retry-backoff` · 23 prompts
-- 11:30-11:42 · [Explain the idempotency key design](../sessions/2026-11/13/1600-idempotency-key-design.md#2026-11-14) · `main` · 3 prompts · started 2026-11-13
+- 09:12-17:40 · [Fix retry backoff in the webhook sender](../../../sessions/2026-11/14/0912-retry-backoff-fix.md#2026-11-14) · `fix/retry-backoff` · 23 prompts
+- 11:30-11:42 · [Explain the idempotency key design](../../../sessions/2026-11/13/1600-idempotency-key-design.md#2026-11-14) · `main` · 3 prompts · started 2026-11-13
 
 Last sync: devbox 2026-11-14 19:02 · laptop 2026-11-15 08:55
 <!-- reccap:end -->

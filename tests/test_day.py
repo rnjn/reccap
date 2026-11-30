@@ -6,7 +6,7 @@ from reccap.day import run_day
 from tests.helpers import IST, fixture
 from tests.sandbox import SandboxTest, basic_lines, git
 
-DAY = "daily/2026-11-14.md"
+DAY = "daily/2026/11/2026-11-14.md"
 
 
 def session_text(machine, repo, sid, branch, description, days):
@@ -95,9 +95,9 @@ class DayTest(SandboxTest):
     def test_multi_day_session_shows_each_days_own_times(self):
         self.spec_sessions()
         self.day("2026-11-15")
-        page = self.laptop.read("daily/2026-11-15.md")
+        page = self.laptop.read("daily/2026/11/2026-11-15.md")
         self.assertIn(
-            "- 10:00-10:02 · [Fix retry backoff in the webhook sender](../sessions/2026-11/14/0912-550e8400.md#2026-11-15)"
+            "- 10:00-10:02 · [Fix retry backoff in the webhook sender](../../../sessions/2026-11/14/0912-550e8400.md#2026-11-15)"
             " · `fix/retry-backoff` · 1 prompt · started 2026-11-14\n",
             page,
         )
@@ -107,7 +107,7 @@ class DayTest(SandboxTest):
     def test_empty_day(self):
         self.spec_sessions()
         self.day("2026-11-10")
-        page = self.laptop.read("daily/2026-11-10.md")
+        page = self.laptop.read("daily/2026/11/2026-11-10.md")
         self.assertIn("session_count: 0\nmachines: []\n", page)
         self.assertIn(
             "<!-- reccap:start -->\nNo sessions recorded.\n\nLast sync: devbox 2026-11-14 19:02 · laptop 2026-11-15 08:55\n<!-- reccap:end -->\n",
@@ -117,14 +117,14 @@ class DayTest(SandboxTest):
     def test_hand_edits_outside_the_markers_survive_a_rerun(self):
         self.spec_sessions()
         self.day("2026-11-10")
-        page = self.laptop.read("daily/2026-11-10.md")
+        page = self.laptop.read("daily/2026/11/2026-11-10.md")
         edited = page.replace("# 2026-11-10 Tuesday\n", "# 2026-11-10 Tuesday\n\nStandup: ask about the deploy.\n") + "\n## Notes\n\nmine\n"
         edited = edited.replace("date: 2026-11-10\n", "date: 2026-11-10\ntags: [standup]\n")
-        with open(self.laptop.path("daily/2026-11-10.md"), "w") as f:
+        with open(self.laptop.path("daily/2026/11/2026-11-10.md"), "w") as f:
             f.write(edited)
         self.add_session(self.devbox, "2026-11-16T09:00:00+05:30", "infra", "aaaa1111-0000-0000-0000-000000000000", "main", "Late", {"2026-11-10": ("08:00", "08:05", 1)})
         self.day("2026-11-10")
-        page = self.laptop.read("daily/2026-11-10.md")
+        page = self.laptop.read("daily/2026/11/2026-11-10.md")
         self.assertIn("Standup: ask about the deploy.\n", page)
         self.assertTrue(page.endswith("<!-- reccap:end -->\n\n## Notes\n\nmine\n"))
         self.assertIn("tags: [standup]\n", page)
@@ -133,7 +133,7 @@ class DayTest(SandboxTest):
         self.assertNotIn("No sessions recorded.", page)
 
     def test_page_without_markers_gets_the_block_appended(self):
-        os.makedirs(self.laptop.path("daily"))
+        os.makedirs(os.path.dirname(self.laptop.path(DAY)))
         with open(self.laptop.path(DAY), "w") as f:
             f.write("my own notes\n")
         self.day()
@@ -170,14 +170,14 @@ class DayTest(SandboxTest):
     def test_day_syncs_this_machine_first(self):
         self.laptop.add_transcript(basic_lines())
         self.day(no_sync=False)
-        self.assertIn("[Add backoff.](../sessions/2026-11/14/0912-add-backoff.md#2026-11-14)", self.laptop.read(DAY))
+        self.assertIn("[Add backoff.](../../../sessions/2026-11/14/0912-add-backoff.md#2026-11-14)", self.laptop.read(DAY))
 
     def test_open_uses_an_obsidian_url(self):
         opened = []
         self.day(open_page=True, opener=opened.append)
         self.assertEqual(len(opened), 1)
         self.assertTrue(opened[0].startswith("obsidian://open?path="))
-        self.assertTrue(opened[0].endswith("daily%2F2026-11-14.md"))
+        self.assertTrue(opened[0].endswith("daily%2F2026%2F11%2F2026-11-14.md"))
 
     def test_brackets_in_descriptions_are_escaped(self):
         self.add_session(self.devbox, "2026-11-14T19:00:00+05:30", "infra", "bbbb2222-0000-0000-0000-000000000000", "main", "Fix [urgent] bug", {"2026-11-14": ("08:00", "08:05", 2)})

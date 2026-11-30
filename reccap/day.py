@@ -30,8 +30,8 @@ def run_day(home_dir, day=None, no_pull=False, no_push=False, no_sync=False, ope
         error = gitops.sync_remote(vault, git_bin, push=False)
         if error:
             out(f"warning: pull failed, using local data ({error})")
-    sessions, machines = _sessions(vault, day)
-    relpath = f"daily/{day}.md"
+    relpath = f"daily/{day[:4]}/{day[5:7]}/{day}.md"
+    sessions, machines = _sessions(vault, day, os.path.dirname(relpath))
     target = os.path.join(vault, relpath)
     existing = _read(target)
     content = _page(existing, day, sessions, _block(sessions, day, _last_sync(vault, git_bin, tz, machines)))
@@ -48,7 +48,7 @@ def run_day(home_dir, day=None, no_pull=False, no_push=False, no_sync=False, ope
     return 0
 
 
-def _sessions(vault, day):
+def _sessions(vault, day, page_dir):
     found = []
     machines = set()
     for path in sorted(glob.glob(os.path.join(vault, "sessions", "*", "*", "*.md"))):
@@ -69,7 +69,7 @@ def _sessions(vault, day):
                 "description": meta.get("description") or "Untitled session",
                 "branches": meta.get("branches") or [],
                 "started": (meta.get("started") or "")[:10],
-                "link": "../" + "/".join(os.path.relpath(path, vault).split(os.sep)) + "#" + day,
+                "link": "/".join(os.path.relpath(path, os.path.join(vault, page_dir)).split(os.sep)) + "#" + day,
             }
         )
     return sorted(found, key=lambda s: (s["machine"], s["repo"], s["first"], s["link"])), sorted(machines)
