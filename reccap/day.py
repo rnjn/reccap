@@ -33,11 +33,17 @@ def run_day(home_dir, day=None, no_pull=False, no_push=False, no_sync=False, ope
     relpath = f"daily/{day[:4]}/{day[5:7]}/{day}.md"
     sessions, machines = _sessions(vault, day, os.path.dirname(relpath))
     target = os.path.join(vault, relpath)
+    paths = [relpath]
+    legacy = os.path.join(vault, "daily", f"{day}.md")
+    if os.path.isfile(legacy) and not os.path.exists(target):
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        os.replace(legacy, target)
+        paths.append(f"daily/{day}.md")
     existing = _read(target)
     content = _page(existing, day, sessions, _block(sessions, day, _last_sync(vault, git_bin, tz, machines)))
     if content != existing:
         config.write_atomic(target, content)
-    committed = gitops.commit(vault, git_bin, [relpath], f"reccap: day {day}")
+    committed = gitops.commit(vault, git_bin, paths,f"reccap: day {day}")
     if not no_push and (committed or gitops.has_unpushed(vault, git_bin)):
         error = gitops.sync_remote(vault, git_bin)
         if error:

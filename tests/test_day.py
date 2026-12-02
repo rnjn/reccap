@@ -140,6 +140,21 @@ class DayTest(SandboxTest):
         page = self.laptop.read(DAY)
         self.assertTrue(page.startswith("my own notes\n\n<!-- reccap:start -->\n"))
 
+    def test_page_at_the_old_flat_path_is_moved(self):
+        self.spec_sessions()
+        old = "daily/2026-11-14.md"
+        os.makedirs(self.laptop.path("daily"), exist_ok=True)
+        with open(self.laptop.path(old), "w") as f:
+            f.write("my own notes\n\n<!-- reccap:start -->\nstale\n<!-- reccap:end -->\n")
+        git(self.laptop.vault, "add", "daily")
+        git(self.laptop.vault, "commit", "-q", "-m", "old page")
+        self.day()
+        self.assertFalse(os.path.exists(self.laptop.path(old)))
+        page = self.laptop.read(DAY)
+        self.assertTrue(page.startswith("my own notes\n\n<!-- reccap:start -->\n## devbox\n"))
+        self.assertNotIn(old, self.origin_files())
+        self.assertIn(DAY, self.origin_files())
+
     def test_rerun_with_no_change_makes_no_commit(self):
         self.spec_sessions()
         self.day()
